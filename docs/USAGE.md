@@ -181,11 +181,11 @@ other MCP clients use, and pass it with `--mcp <file>` (or `STRATA_MCP`; the def
   contexts. Attention then reads rounded keys and values, so the output can differ from f16; q2 differs most.
   The head size must be a multiple of 32, and `--llama-numerics` needs the f16 cache. `calibrate` takes the
   same `--kv` value as the runs that will use it.
-- `--kv turbo4` (CUDA) uses TurboQuant: each 128-value K/V block is signed-Walsh rotated, quantized with
+- `--kv turbo4` (CUDA and HIP) uses TurboQuant: each 128-value K/V block is signed-Walsh rotated, quantized with
   4-bit Lloyd-Max centroids, and stored in about 28% of the f16 cache size. Q is rotated by the same transform
   when the K cache is TurboQuant, and the attention output is de-rotated when the V cache is TurboQuant.
   `--kv turbo4-3`, `turbo4-2`, `turbo3`, `turbo2` and `turbo3-2` select narrower K/V centroids.
-- `--k TYPE` and `--v TYPE` set the two cache formats independently (CUDA). Either half may be `f16`, `q8`,
+- `--k TYPE` and `--v TYPE` set the two cache formats independently (CUDA and HIP). Either half may be `f16`, `q8`,
   `q4`, `q2`, `turbo4`, `turbo3` or `turbo2`; for example `--k f16 --v q4` or `--k turbo4 --v turbo3`.
   A mixed layout allocates each half with its own word width. The Vulkan backend only supports symmetric
   legacy formats. Text can differ from f16 because attention reads rounded keys and values.
