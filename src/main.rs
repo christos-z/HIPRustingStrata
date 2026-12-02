@@ -521,7 +521,12 @@ impl Engine {
         if let Some(n) = num("vram_margin", 0, 1 << 20)? { e.vram_margin = vec![n.to_string()]; }
         if let Some(n) = num("mtp", 0, 8)? { e.mtp = Some(n); }
         if let Some(n) = num("chunk", 0, 1 << 20)? { e.chunk = Some(n); }
-        if !v["kv"].is_null() { e.kv = v["kv"].as_str().filter(|k| ["f16", "q8", "q4", "q2"].contains(k)).context("kv must be f16, q8, q4 or q2")?.into(); }
+        if !v["kv"].is_null() {
+            e.kv = v["kv"].as_str()
+                .filter(|k| matches!(*k, "f16" | "q8" | "q4" | "q2" | "turbo4" | "turbo4-3" | "turbo4-2" | "turbo3" | "turbo2" | "turbo3-2"))
+                .context("kv must be f16, q8, q4, q2 or a turbo format")?
+                .into();
+        }
         Ok(e)
     }
 
@@ -1189,8 +1194,8 @@ enum Cmd {
         /// Accepted for consistency with the other commands; calibration always uses the base model.
         #[arg(long, value_name = "PATH:SCALE", action = clap::ArgAction::Append)]
         lora: Vec<String>,
-        /// KV cache format to calibrate with (q8/q4/q2 leave more VRAM for experts), as `--kv` of the runs that use it.
-        #[arg(long, default_value = "f16", value_parser = ["f16", "q8", "q4", "q2"])]
+        /// KV cache format to calibrate with (q8/q4/q2/turbo* leave more VRAM for experts), as `--kv` of the runs that use it.
+        #[arg(long, default_value = "f16", value_parser = ["f16", "q8", "q4", "q2", "turbo4", "turbo4-3", "turbo4-2", "turbo3", "turbo2", "turbo3-2"])]
         kv: String,
         /// Accepted for symmetry with the other commands: calibration always runs on the GPU.
         #[arg(long, hide = true)]
@@ -1357,7 +1362,7 @@ enum CalibrateSub {
         ctx: usize,
         #[arg(long, default_value = "512")]
         vram_margin: Vec<String>,
-        #[arg(long, value_parser = ["f16", "q8", "q4", "q2"], default_value = "f16")]
+        #[arg(long, value_parser = ["f16", "q8", "q4", "q2", "turbo4", "turbo4-3", "turbo4-2", "turbo3", "turbo2", "turbo3-2"], default_value = "f16")]
         kv: String,
         #[arg(long, default_value_t = 512)]
         pp: usize,

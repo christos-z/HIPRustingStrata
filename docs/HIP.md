@@ -19,7 +19,10 @@ ring staging for `htod`, side stream for `beside`).
 
 ## What runs
 
-Everything the Vulkan backend runs, through the same kernels:
+Everything the Vulkan backend runs, through the same kernels. KV cache formats: `f16`, `q8` and TurboQuant
+(`--kv turbo4` and friends, K and V independently); `q4` and `q2` are refused, as on the older HIP builds.
+`tests/hip_turbo.rs` pins the TurboQuant store to the CPU encode (nibbles and reconstruction-corrected norm)
+on the card, and the greedy `turbo4` outputs match the Vulkan backend's token for token.
 
 | | HIP | Vulkan (same machine, same model) |
 |---|---|---|
